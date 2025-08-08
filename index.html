@@ -2,96 +2,48 @@
 <!--
 How to use in CodePen (если вдруг):
 1) В Settings → CSS добавьте Tailwind CDN: https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css
-2) Вставьте весь этот HTML в панель HTML (в CodePen можно без <html>/<head>/<body>).
-3) Сохраните и запустите. Всё работает на клиенте (имитация).
+2) Вставьте этот HTML в панель HTML. В VS Code — просто как index.html.
+3) Всё работает локально (client‑side simulation).
 
-Версия: SmartStack Demo v3 (EN UI)
+SmartStack Demo v4 (EN UI) — fixes:
+- 'activated' flag: demo limit не срабатывает до ввода валидного ID.
+- Hydration не показывает "expired" без активированного демо.
 -->
 <html lang="en">
 <head>
   <meta charset="utf-8" />
   <title>BETWINNER // SmartStack</title>
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <!-- Tailwind -->
   <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet"/>
 
   <style>
-    /* --- Neocyber theme --- */
     :root{
-      --bg:#0b0f14;
-      --panel:#0e141b;
-      --glass:rgba(255,255,255,0.04);
-      --line:rgba(255,255,255,0.08);
-      --neo:#7cffe1;
-      --neo-2:#a78bfa;   /* violet */
-      --neo-3:#22d3ee;   /* cyan   */
-      --warn:#f87171;
-      --ok:#34d399;
-      --amber:#fbbf24;
+      --bg:#0b0f14; --panel:#0e141b; --glass:rgba(255,255,255,.04);
+      --line:rgba(255,255,255,.08); --neo:#7cffe1; --warn:#f87171; --ok:#34d399; --amber:#fbbf24;
     }
-    body{ background: radial-gradient(1200px 800px at 20% -10%, rgba(124,255,225,0.06), transparent 60%), radial-gradient(1200px 800px at 110% 10%, rgba(167,139,250,0.06), transparent 60%), var(--bg); }
+    body{ background: radial-gradient(1200px 800px at 20% -10%, rgba(124,255,225,.06), transparent 60%), radial-gradient(1200px 800px at 110% 10%, rgba(167,139,250,.06), transparent 60%), var(--bg); }
     .wrap{ max-width:1100px; }
-    .card{ background: linear-gradient(180deg, rgba(255,255,255,0.06), rgba(255,255,255,0.02)); backdrop-filter: blur(8px); border:1px solid var(--line); border-radius:16px; }
-    .glass{ background: var(--glass); backdrop-filter: blur(8px); }
-    .glow{ box-shadow: 0 0 0 1px rgba(124,255,225,0.18), 0 0 18px rgba(124,255,225,0.25), inset 0 0 0 1px rgba(255,255,255,0.02); }
-    .btn{ background: linear-gradient(90deg, rgba(34,211,238,.15), rgba(167,139,250,.15)); border:1px solid rgba(124,255,225,0.35); border-radius:12px; padding:.75rem 1.1rem; transition:all .2s ease; }
+    .card{ background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.02)); border:1px solid var(--line); border-radius:16px; backdrop-filter: blur(8px); }
+    .btn{ background: linear-gradient(90deg, rgba(34,211,238,.15), rgba(167,139,250,.15)); border:1px solid rgba(124,255,225,.35); border-radius:12px; padding:.75rem 1.1rem; transition:all .2s; }
     .btn:hover{ box-shadow:0 0 18px rgba(124,255,225,.25); transform: translateY(-1px); }
     .btn:disabled{ opacity:.45; filter:grayscale(.4); cursor:not-allowed; }
     .chip{ border:1px solid rgba(124,255,225,.45); color:var(--neo); background: rgba(124,255,225,.06); padding:.45rem .75rem; border-radius:999px; font-weight:700; letter-spacing:.02em; }
-    .mono{ font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono","Courier New", monospace; }
-    .neo-green{ color:var(--neo); }
-    .neo-red{ color:var(--warn); }
-    .neo-amber{ color:var(--amber); }
-    .border-neo{ border-color: rgba(124,255,225,.45); }
+    .mono{ font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace; }
+    .brand{ letter-spacing:.08em; text-shadow:0 0 16px rgba(124,255,225,.35); background:linear-gradient(90deg,#7cffe1,#a78bfa,#22d3ee); -webkit-background-clip:text; background-clip:text; color:transparent; font-weight:800; }
     .hidden-panel{ display:none; }
-
-    /* Header brand */
-    .brand{
-      letter-spacing:.08em;
-      text-shadow: 0 0 16px rgba(124,255,225,.35);
-      background: linear-gradient(90deg,#7cffe1,#a78bfa,#22d3ee);
-      -webkit-background-clip:text; background-clip:text; color:transparent;
-      font-weight:800;
-    }
-
-    /* Screen fade/scale */
-    .fadeIn{ animation: fadeIn .35s ease forwards; }
-    @keyframes fadeIn{ from{ opacity:0; transform:scale(.99)} to{ opacity:1; transform:scale(1)} }
-
-    /* Loader (scanline) */
+    .fadeIn{ animation: fadeIn .35s ease forwards; } @keyframes fadeIn{ from{opacity:0;transform:scale(.99)} to{opacity:1;transform:scale(1)} }
     .loader-wrap{ height:8px; background:rgba(255,255,255,.06); border-radius:12px; overflow:hidden; border:1px solid var(--line); }
-    .loader-bar{ width:0%; height:100%; background:linear-gradient(90deg, rgba(124,255,225,.0), rgba(124,255,225,.9), rgba(124,255,225,.0)); box-shadow:0 0 18px rgba(124,255,225,.6); animation: loadRun 3s ease forwards; }
+    .loader-bar{ width:0%; height:100%; background:linear-gradient(90deg, rgba(124,255,225,0), rgba(124,255,225,.9), rgba(124,255,225,0)); box-shadow:0 0 18px rgba(124,255,225,.6); animation: loadRun 1.5s ease forwards; }
     @keyframes loadRun{ to{ width:100% } }
-
-    /* Shake for invalid input */
-    .shake{ animation: shake .38s ease; }
-    @keyframes shake{
-      10%, 90% { transform: translateX(-2px); }
-      20%, 80% { transform: translateX(4px); }
-      30%, 50%, 70% { transform: translateX(-6px); }
-      40%, 60% { transform: translateX(6px); }
-    }
-
-    /* Mines grid */
+    .mini-console{ min-height: 72px; background:#0a0f12; border:1px solid rgba(124,255,225,.25); border-radius:12px; padding:.65rem; }
+    .bottom-console{ height:240px; overflow:auto; background:#0a0f12; border:1px solid rgba(124,255,225,.25); border-radius:14px; }
     .grid5x5{ display:grid; grid-template-columns: repeat(5, minmax(0,1fr)); gap:.5rem; }
-    .cell{ aspect-ratio:1/1; border-radius:10px; border:1px solid var(--line); display:flex; align-items:center; justify-content:center; font-size:1.25rem; background:rgba(255,255,255,.02); transition: all .15s ease; cursor:pointer; }
-    .cell:hover{ box-shadow:0 0 12px rgba(124,255,225,.25) inset; transform: translateY(-1px); }
-
-    /* Penalty grid 4x6 */
+    .cell{ aspect-ratio:1/1; border-radius:10px; border:1px solid var(--line); display:flex; align-items:center; justify-content:center; font-size:1.25rem; background:rgba(255,255,255,.02); transition: all .15s ease; }
     .goal{ display:grid; grid-template-columns: repeat(6, minmax(0,1fr)); grid-template-rows: repeat(4, minmax(0,1fr)); gap:.35rem; background: linear-gradient(180deg, rgba(124,255,225,.07), rgba(167,139,250,.06)); padding:.5rem; border-radius:14px; border:1px solid var(--line); }
     .goal .slot{ aspect-ratio: 1.5 / 1; background:rgba(255,255,255,.03); border:1px dashed rgba(255,255,255,.12); border-radius:10px; display:flex; align-items:center; justify-content:center; }
-    .ball{ font-size:1.4rem; animation: pop .28s ease; text-shadow: 0 0 12px rgba(34,211,238,.7); }
-    @keyframes pop{ from{ transform: scale(.25); opacity:0 } to{ transform:scale(1); opacity:1 } }
-
-    /* Matrix-ish micro console */
-    .mini-console{ min-height: 78px; background: #0a0f12; border:1px solid rgba(124,255,225,.25); border-radius:12px; padding:.75rem; }
-    .mini-console p{ color:#9feee0; }
-
-    /* Bottom console */
-    .bottom-console{ height:240px; overflow:auto; background:#0a0f12; border:1px solid rgba(124,255,225,.25); border-radius:14px; }
-
-    /* Modal */
+    .ball{ font-size:1.4rem; animation: pop .28s ease; text-shadow: 0 0 12px rgba(34,211,238,.7); } @keyframes pop{ from{transform: scale(.25); opacity:0} to{transform:scale(1); opacity:1} }
     .modal-bg{ position:fixed; inset:0; background: rgba(0,0,0,.6); display:flex; align-items:center; justify-content:center; z-index:50; }
+    .shake{ animation: shake .38s ease; } @keyframes shake{ 10%,90%{transform:translateX(-2px)} 20%,80%{transform:translateX(4px)} 30%,50%,70%{transform:translateX(-6px)} 40%,60%{transform:translateX(6px)} }
   </style>
 </head>
 <body class="text-white">
@@ -100,9 +52,9 @@ How to use in CodePen (если вдруг):
     <div class="wrap mx-auto px-4 py-4 flex items-center justify-between">
       <div class="text-lg md:text-xl brand">BETWINNER // SmartStack</div>
       <nav class="hidden md:flex items-center gap-4 text-sm text-gray-300">
-        <a href="#" class="hover:text-white">ID</a>
-        <a href="#" class="hover:text-white">Connect</a>
-        <a href="#" class="hover:text-white">Games</a>
+        <a class="hover:text-white" href="#">ID</a>
+        <a class="hover:text-white" href="#">Connect</a>
+        <a class="hover:text-white" href="#">Games</a>
       </nav>
       <div id="demoCounterHeader" class="text-xs text-gray-300">
         Demo uses left: <span id="usesLeftHeader">5</span> / <span id="usesMaxHeader">5</span>
@@ -111,21 +63,21 @@ How to use in CodePen (если вдруг):
   </header>
 
   <main class="wrap mx-auto px-4 pt-6 pb-28 space-y-6">
-    <!-- Screen: ID input -->
+    <!-- A. ID -->
     <section id="screen-id" class="fadeIn">
       <div class="card p-6 md:p-8">
         <h1 class="text-2xl font-semibold mb-2">Connect your BETWINNER ID</h1>
-        <p class="text-gray-400 mb-6">Enter a 10-digit ID starting with <span class="font-semibold text-white">134</span>.</p>
+        <p class="text-gray-400 mb-6">Enter a 10‑digit ID starting with <span class="font-semibold text-white">134</span>.</p>
         <div class="flex flex-col sm:flex-row gap-3">
           <input id="idInput" inputmode="numeric" maxlength="10" placeholder="134XXXXXXX"
-                 class="w-full bg-slate-900 border border-white/10 rounded-lg px-4 py-3 tracking-widest text-lg outline-none focus:border-neo focus:ring-0" />
+                 class="w-full bg-slate-900 text-white border border-white/10 rounded-lg px-4 py-3 tracking-widest text-lg outline-none focus:border-green-300 focus:ring-0" />
           <button id="btnConnect" class="btn text-lg sm:w-40" disabled>Connect</button>
         </div>
         <p id="idHint" class="text-sm mt-3 text-red-400 opacity-0 transition">ID must be 10 digits and start with 134.</p>
       </div>
     </section>
 
-    <!-- Screen: Loading -->
+    <!-- B. Loading -->
     <section id="screen-loading" class="hidden-panel">
       <div class="card p-6 md:p-8">
         <h2 class="text-xl font-semibold mb-4">Verifying account…</h2>
@@ -134,57 +86,50 @@ How to use in CodePen (если вдруг):
           <p id="miniLog1" class="opacity-70">_</p>
           <p id="miniLog2" class="opacity-70">_</p>
           <p id="miniLog3" class="opacity-70">_</p>
-          <p id="miniLog4" class="opacity-70">_</p>
         </div>
       </div>
     </section>
 
-    <!-- Screen: Result / Warning -->
+    <!-- C. Result / Warning -->
     <section id="screen-result" class="hidden-panel">
       <div class="card p-6 md:p-8">
         <h2 class="text-2xl font-semibold mb-4">Verification Result</h2>
-
         <div class="rounded-xl border border-red-400/50 bg-red-500/10 p-5 mb-4">
-          <p class="mono neo-red text-xl font-bold mb-1">NEW ACCOUNT — HIGH BLOCK RISK</p>
+          <p class="mono text-xl font-bold text-red-400 mb-1">NEW ACCOUNT — HIGH BLOCK RISK</p>
           <p class="text-slate-200">
             Betwinner reviews fresh accounts aggressively. To avoid flags and restrictions, make
             <span class="font-semibold">8–10 small bets within 30 minutes</span>. Demo access is unlocked for now.
           </p>
         </div>
-
-        <div class="rounded-xl border border-amber-400/40 bg-amber-500/10 p-4">
-          <p class="text-amber-300 mono">Note: This is a client-side simulation. Follow instructions strictly to keep your account safe.</p>
+        <div class="rounded-xl border border-yellow-400/40 bg-yellow-500/10 p-4">
+          <p class="text-yellow-300 mono">Note: client-side simulation only. Follow steps to keep the account clean.</p>
         </div>
-
         <button id="goToSelect" class="btn mt-6">Continue</button>
       </div>
     </section>
 
-    <!-- Screen: Game Select -->
+    <!-- D. Game select -->
     <section id="screen-select" class="hidden-panel">
       <div class="grid md:grid-cols-3 gap-6">
-        <!-- Aviator -->
-        <div class="card p-6 glow">
+        <div class="card p-6">
           <h3 class="text-xl font-semibold mb-2">Aviator</h3>
-          <p class="text-gray-300 mb-4">One-shot prediction with biased RNG. Use demo wisely.</p>
+          <p class="text-gray-300 mb-4">One-shot prediction with biased RNG.</p>
           <div class="flex items-center justify-between">
             <span class="chip">Demo left: <span id="leftAviator">5</span></span>
             <button class="btn" id="openAviator">Open</button>
           </div>
         </div>
-        <!-- Mines -->
-        <div class="card p-6 glow">
+        <div class="card p-6">
           <h3 class="text-xl font-semibold mb-2">Mines</h3>
-          <p class="text-gray-300 mb-4">5×5 field, place N mines (💥). Demo uses apply.</p>
+          <p class="text-gray-300 mb-4">5×5 grid, 💥 marks mine positions.</p>
           <div class="flex items-center justify-between">
             <span class="chip">Demo left: <span id="leftMines">5</span></span>
             <button class="btn" id="openMines">Open</button>
           </div>
         </div>
-        <!-- Penalty -->
-        <div class="card p-6 glow">
+        <div class="card p-6">
           <h3 class="text-xl font-semibold mb-2">Penalty</h3>
-          <p class="text-gray-300 mb-4">Goal 4×6, ⚽ shows target sector. Demo uses apply.</p>
+          <p class="text-gray-300 mb-4">Goal 4×6 — target cell gets ⚽.</p>
           <div class="flex items-center justify-between">
             <span class="chip">Demo left: <span id="leftPenalty">5</span></span>
             <button class="btn" id="openPenalty">Open</button>
@@ -193,7 +138,7 @@ How to use in CodePen (если вдруг):
       </div>
     </section>
 
-    <!-- Screen: Aviator -->
+    <!-- E1. Aviator -->
     <section id="screen-aviator" class="hidden-panel">
       <div class="card p-6 md:p-8 space-y-5">
         <div class="flex items-center justify-between">
@@ -209,21 +154,18 @@ How to use in CodePen (если вдруг):
         <div id="aviatorLoad" class="hidden">
           <div class="loader-wrap my-3"><div class="loader-bar"></div></div>
           <div class="mini-console mono">
-            <p>Linking node…</p>
-            <p>Injecting model…</p>
-            <p>Verifying…</p>
+            <p>Preparing…</p><p>Loading…</p><p>Computing…</p>
           </div>
         </div>
 
-        <div id="aviatorResult" class="hidden">
-          <div class="text-center">
-            <span id="aviatorChip" class="chip text-3xl px-6 py-3 inline-block">0.00</span>
-          </div>
+        <div id="aviatorResult" class="hidden text-center space-y-2">
+          <div class="text-4xl">✈️</div>
+          <span id="aviatorChip" class="chip text-3xl px-6 py-3 inline-block">0.00</span>
         </div>
       </div>
     </section>
 
-    <!-- Screen: Mines -->
+    <!-- E2. Mines -->
     <section id="screen-mines" class="hidden-panel">
       <div class="card p-6 md:p-8 space-y-5">
         <div class="flex items-center justify-between">
@@ -233,9 +175,7 @@ How to use in CodePen (если вдруг):
 
         <div class="flex items-center gap-3">
           <label class="text-sm text-gray-300">Mines:
-            <select id="minesCount" class="bg-slate-900 border border-white/10 rounded px-2 py-1 ml-1">
-              <!-- 1..10 -->
-            </select>
+            <select id="minesCount" class="bg-slate-900 text-white border border-white/10 rounded px-2 py-1 ml-1"></select>
           </label>
           <button class="btn" id="getMines">Get Prediction</button>
           <button class="btn" id="regenMines">Regenerate</button>
@@ -244,18 +184,16 @@ How to use in CodePen (если вдруг):
 
         <div id="minesLoad" class="hidden">
           <div class="loader-wrap my-3"><div class="loader-bar"></div></div>
-          <div class="mini-console mono">
-            <p>Linking node…</p>
-            <p>Injecting model…</p>
-            <p>Verifying…</p>
-          </div>
+          <div class="mini-console mono"><p>Preparing…</p><p>Loading…</p><p>Computing…</p></div>
         </div>
 
-        <div id="minesGrid" class="grid5x5"></div>
+        <div class="flex justify-center">
+          <div id="minesGrid" class="grid5x5 w-full max-w-xs sm:max-w-sm"></div>
+        </div>
       </div>
     </section>
 
-    <!-- Screen: Penalty -->
+    <!-- E3. Penalty -->
     <section id="screen-penalty" class="hidden-panel">
       <div class="card p-6 md:p-8 space-y-5">
         <div class="flex items-center justify-between">
@@ -271,447 +209,192 @@ How to use in CodePen (если вдруг):
 
         <div id="penaltyLoad" class="hidden">
           <div class="loader-wrap my-3"><div class="loader-bar"></div></div>
-          <div class="mini-console mono">
-            <p>Linking node…</p>
-            <p>Injecting model…</p>
-            <p>Verifying…</p>
-          </div>
+          <div class="mini-console mono"><p>Preparing…</p><p>Loading…</p><p>Computing…</p></div>
         </div>
 
-        <div id="penaltyGoal" class="goal"></div>
+        <div class="flex justify-center">
+          <div id="penaltyGoal" class="goal w-full max-w-md"></div>
+        </div>
       </div>
     </section>
 
-    <!-- Bottom Console -->
+    <!-- Bottom console -->
     <section>
-      <div class="bottom-console mono p-4" id="consoleBox">
-        <!-- lines append here -->
+      <div class="bottom-console mono p-4" id="consoleBox"></div>
+      <div class="text-center mt-3 text-sm text-cyan-300">
+        Contact bot: <a class="underline" href="https://t.me/MensahBetsGH_bot" target="_blank" rel="noopener">@MensahBetsGH_bot</a>
       </div>
     </section>
   </main>
 
-  <!-- Modal: Demo Expired -->
+  <!-- Modal: Demo expired -->
   <div id="modalExpired" class="modal-bg hidden">
     <div class="card p-6 md:p-8 max-w-md w-full text-center space-y-3">
-      <h3 class="text-2xl font-semibold neo-red">Demo version expired</h3>
+      <h3 class="text-2xl font-semibold text-red-400">Demo version expired</h3>
       <p class="text-gray-300">To unlock the full version, send your secret code <span class="font-bold text-white">“0910” Kwame</span> to the bot:</p>
       <a class="btn inline-block" href="https://t.me/MensahBetsGH_bot" target="_blank" rel="noopener">Open Telegram @MensahBetsGH_bot</a>
       <p class="text-xs text-gray-400 mt-2">State is persisted locally. Refreshing the page will not reset the limit.</p>
-      <p id="cooldownTxt" class="mono text-amber-300"></p>
+      <p id="cooldownTxt" class="mono text-yellow-300"></p>
     </div>
   </div>
 
   <script>
-    // -------------------------------
-    // SmartStack Demo v3 — client-only
-    // -------------------------------
+    // ---------- State / persistence ----------
+    const KEY='smartstack_demo_v4', COOKIE='ss_v4', IDB_NAME='smartstackDB', IDB_STORE='state', MAX_DEMO=5;
 
-    // ---- State & persistence
-    const KEY = 'smartstack_demo_v3';
-    const COOKIE = 'ss_v3';
-    const IDB_NAME = 'smartstackDB';
-    const IDB_STORE = 'state';
-    const MAX_DEMO = 5;
-
-    const state = {
-      id: null,
-      used: 0,
-      max: MAX_DEMO,
-      blocked: false,
-      fp: '',
-      createdAt: Date.now()
+    const state={
+      id:null, used:0, max:MAX_DEMO, blocked:false, activated:false,
+      fp:'', createdAt:Date.now()
     };
 
-    // Simple fingerprint
-    function fingerprint() {
-      const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || 'NA';
-      const str = [
-        navigator.userAgent,
-        navigator.language,
-        tz,
-        screen.width + 'x' + screen.height,
-        window.devicePixelRatio || 1
-      ].join('|');
-      return hashString(str);
-    }
-    function hashString(s){
-      let h=5381;
-      for(let i=0;i<s.length;i++){ h = ((h<<5)+h) + s.charCodeAt(i); h = h & 0xffffffff; }
-      return (h>>>0).toString(16);
-    }
+    const consoleBox=document.getElementById('consoleBox');
+    const pad2=n=>n<10?'0'+n:''+n;
+    const now=()=>{const d=new Date();return `${pad2(d.getHours())}:${pad2(d.getMinutes())}:${pad2(d.getSeconds())}`;}
+    function log(msg){ const el=document.createElement('div'); el.textContent=`[${now()}] ${msg}`; consoleBox.appendChild(el); consoleBox.scrollTop=consoleBox.scrollHeight; }
 
-    // LocalStorage
-    function saveLS(){
-      try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){}
+    function fingerprint(){
+      const tz=Intl.DateTimeFormat().resolvedOptions().timeZone||'NA';
+      const s=[navigator.userAgent,navigator.language,tz,screen.width+'x'+screen.height,window.devicePixelRatio||1].join('|');
+      let h=5381; for(let i=0;i<s.length;i++){ h=((h<<5)+h)+s.charCodeAt(i); h&=0xffffffff; } return (h>>>0).toString(16);
     }
-    function loadLS(){
-      try{
-        const raw = localStorage.getItem(KEY);
-        if(raw){ Object.assign(state, JSON.parse(raw)); }
-      }catch(e){}
-    }
+    function saveLS(){ try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){} }
+    function loadLS(){ try{ const r=localStorage.getItem(KEY); if(r) Object.assign(state, JSON.parse(r)); }catch(e){} }
+    function setCookie(n,v,days=365){ const d=new Date(); d.setTime(d.getTime()+days*864e5); document.cookie=`${n}=${encodeURIComponent(v)}; expires=${d.toUTCString()}; path=/`; }
+    function getCookie(n){ return document.cookie.split('; ').reduce((a,c)=>{const[k,v]=c.split('=');a[k]=decodeURIComponent(v||'');return a;},{})[n]; }
+    function saveCookie(){ setCookie(COOKIE, btoa(JSON.stringify(state))); }
+    function loadCookie(){ try{ const raw=getCookie(COOKIE); if(raw) Object.assign(state, JSON.parse(atob(raw))); }catch(e){} }
+    function saveIDB(){ try{ const req=indexedDB.open(IDB_NAME,1); req.onupgradeneeded=()=>{const db=req.result; if(!db.objectStoreNames.contains(IDB_STORE)) db.createObjectStore(IDB_STORE);}; req.onsuccess=()=>{const db=req.result; const tx=db.transaction(IDB_STORE,'readwrite'); tx.objectStore(IDB_STORE).put(state,KEY); tx.oncomplete=()=>db.close();}; }catch(e){} }
+    function loadIDB(cb){ try{ const req=indexedDB.open(IDB_NAME,1); req.onupgradeneeded=()=>{const db=req.result; if(!db.objectStoreNames.contains(IDB_STORE)) db.createObjectStore(IDB_STORE);}; req.onsuccess=()=>{const db=req.result; const tx=db.transaction(IDB_STORE,'readonly'); const g=tx.objectStore(IDB_STORE).get(KEY); g.onsuccess=()=>{ if(g.result) Object.assign(state,g.result); db.close(); cb&&cb(); }; }; }catch(e){ cb&&cb(); } }
+    function persist(){ saveLS(); saveCookie(); saveIDB(); updateCountersUI(); }
 
-    // Cookie
-    function setCookie(name, value, days=365){
-      const d = new Date(); d.setTime(d.getTime()+days*864e5);
-      document.cookie = name+"="+encodeURIComponent(value)+"; expires="+d.toUTCString()+"; path=/";
-    }
-    function getCookie(name){
-      return document.cookie.split('; ').reduce((acc, cur)=>{
-        const [k,v] = cur.split('=');
-        acc[k]=decodeURIComponent(v||''); return acc;
-      },{})[name];
-    }
-    function saveCookie(){
-      setCookie(COOKIE, btoa(JSON.stringify({id:state.id, used:state.used, max:state.max, blocked:state.blocked, fp:state.fp})));
-    }
-    function loadCookie(){
-      try{
-        const raw = getCookie(COOKIE);
-        if(raw){
-          const obj = JSON.parse(atob(raw));
-          Object.assign(state, obj);
-        }
-      }catch(e){}
-    }
+    // ---------- UI refs ----------
+    const idInput=document.getElementById('idInput'), idHint=document.getElementById('idHint'), btnConnect=document.getElementById('btnConnect');
+    const miniLog1=document.getElementById('miniLog1'), miniLog2=document.getElementById('miniLog2'), miniLog3=document.getElementById('miniLog3');
+    const usesLeftHeader=document.getElementById('usesLeftHeader'), usesMaxHeader=document.getElementById('usesMaxHeader');
+    const leftAviator=document.getElementById('leftAviator'), leftMines=document.getElementById('leftMines'), leftPenalty=document.getElementById('leftPenalty');
+    const leftAviator2=document.getElementById('leftAviator2'), leftMines2=document.getElementById('leftMines2'), leftPenalty2=document.getElementById('leftPenalty2');
 
-    // IndexedDB (best-effort)
-    function saveIDB(){
-      try{
-        const req = indexedDB.open(IDB_NAME, 1);
-        req.onupgradeneeded = () => {
-          const db = req.result;
-          if(!db.objectStoreNames.contains(IDB_STORE)){
-            db.createObjectStore(IDB_STORE);
-          }
-        };
-        req.onsuccess = () => {
-          const db = req.result;
-          const tx = db.transaction(IDB_STORE, 'readwrite');
-          tx.objectStore(IDB_STORE).put(state, KEY);
-          tx.oncomplete = ()=>db.close();
-        };
-      }catch(e){}
-    }
-    function loadIDB(cb){
-      try{
-        const req = indexedDB.open(IDB_NAME, 1);
-        req.onupgradeneeded = () => {
-          const db = req.result;
-          if(!db.objectStoreNames.contains(IDB_STORE)){
-            db.createObjectStore(IDB_STORE);
-          }
-        };
-        req.onsuccess = () => {
-          const db = req.result;
-          const tx = db.transaction(IDB_STORE, 'readonly');
-          const get = tx.objectStore(IDB_STORE).get(KEY);
-          get.onsuccess = () => {
-            if(get.result) Object.assign(state, get.result);
-            db.close();
-            cb && cb();
-          };
-        };
-      }catch(e){ cb && cb(); }
-    }
+    const openAviator=document.getElementById('openAviator'), openMines=document.getElementById('openMines'), openPenalty=document.getElementById('openPenalty');
+    const backFromAviator=document.getElementById('backFromAviator'), backFromMines=document.getElementById('backFromMines'), backFromPenalty=document.getElementById('backFromPenalty');
 
-    function persist(){
-      saveLS(); saveCookie(); saveIDB();
-      updateCountersUI();
-    }
+    const getAviator=document.getElementById('getAviator'), aviatorLoad=document.getElementById('aviatorLoad'), aviatorResult=document.getElementById('aviatorResult'), aviatorChip=document.getElementById('aviatorChip');
+    const minesLoad=document.getElementById('minesLoad'), minesGrid=document.getElementById('minesGrid'), minesCountSel=document.getElementById('minesCount');
+    const penaltyLoad=document.getElementById('penaltyLoad'), penaltyGoal=document.getElementById('penaltyGoal');
 
-    // ---- Console
-    const consoleBox = document.getElementById('consoleBox');
-    function pad2(n){ return n<10 ? '0'+n : ''+n; }
-    function nowTime(){
-      const d = new Date();
-      return `${pad2(d.getHours())}:${pad2(d.getMinutes())}:${pad2(d.getSeconds())}`;
-    }
-    function log(msg){
-      const line = document.createElement('div');
-      line.textContent = `[${nowTime()}] ${msg}`;
-      consoleBox.appendChild(line);
-      consoleBox.scrollTop = consoleBox.scrollHeight;
-    }
+    const goToSelect=document.getElementById('goToSelect');
+    const modalExpired=document.getElementById('modalExpired'), cooldownTxt=document.getElementById('cooldownTxt');
 
-    // ---- Screen manager
-    const screens = ['screen-id','screen-loading','screen-result','screen-select','screen-aviator','screen-mines','screen-penalty'];
-    function show(id){
-      screens.forEach(s=>{
-        const el = document.getElementById(s);
-        if(!el) return;
-        if(s===id){ el.classList.remove('hidden-panel'); el.classList.add('fadeIn'); }
-        else{ el.classList.add('hidden-panel'); el.classList.remove('fadeIn'); }
-      });
-    }
-
-    // ---- DOM refs
-    const idInput = document.getElementById('idInput');
-    const idHint  = document.getElementById('idHint');
-    const btnConnect = document.getElementById('btnConnect');
-    const goToSelect = document.getElementById('goToSelect');
-
-    const miniLog1 = document.getElementById('miniLog1');
-    const miniLog2 = document.getElementById('miniLog2');
-    const miniLog3 = document.getElementById('miniLog3');
-    const miniLog4 = document.getElementById('miniLog4');
-
-    const usesLeftHeader = document.getElementById('usesLeftHeader');
-    const usesMaxHeader  = document.getElementById('usesMaxHeader');
-    const leftAviator = document.getElementById('leftAviator');
-    const leftMines   = document.getElementById('leftMines');
-    const leftPenalty = document.getElementById('leftPenalty');
-    const leftAviator2= document.getElementById('leftAviator2');
-    const leftMines2  = document.getElementById('leftMines2');
-    const leftPenalty2= document.getElementById('leftPenalty2');
-
-    // Aviator
-    const openAviator = document.getElementById('openAviator');
-    const backFromAviator = document.getElementById('backFromAviator');
-    const getAviator  = document.getElementById('getAviator');
-    const aviatorLoad = document.getElementById('aviatorLoad');
-    const aviatorResult = document.getElementById('aviatorResult');
-    const aviatorChip = document.getElementById('aviatorChip');
-
-    // Mines
-    const openMines = document.getElementById('openMines');
-    const backFromMines = document.getElementById('backFromMines');
-    const getMines = document.getElementById('getMines');
-    const regenMines = document.getElementById('regenMines');
-    const minesLoad = document.getElementById('minesLoad');
-    const minesGrid = document.getElementById('minesGrid');
-    const minesCountSel = document.getElementById('minesCount');
-
-    // Penalty
-    const openPenalty = document.getElementById('openPenalty');
-    const backFromPenalty = document.getElementById('backFromPenalty');
-    const getPenalty = document.getElementById('getPenalty');
-    const regenPenalty = document.getElementById('regenPenalty');
-    const penaltyLoad = document.getElementById('penaltyLoad');
-    const penaltyGoal = document.getElementById('penaltyGoal');
-
-    // Modal
-    const modalExpired = document.getElementById('modalExpired');
-    const cooldownTxt  = document.getElementById('cooldownTxt');
-
-    // ---- Helpers
     function updateCountersUI(){
-      const left = Math.max(0, state.max - state.used);
-      usesLeftHeader.textContent = left;
-      usesMaxHeader.textContent  = state.max;
-      [leftAviator,leftAviator2,leftMines,leftMines2,leftPenalty,leftPenalty2].forEach(el=> el.textContent = left);
+      const left=Math.max(0, state.max - state.used);
+      usesLeftHeader.textContent=left; usesMaxHeader.textContent=state.max;
+      [leftAviator,leftAviator2,leftMines,leftMines2,leftPenalty,leftPenalty2].forEach(el=>el.textContent=left);
     }
 
+    const screens=['screen-id','screen-loading','screen-result','screen-select','screen-aviator','screen-mines','screen-penalty'];
+    function show(id){ screens.forEach(s=>{ const el=document.getElementById(s); if(!el) return; if(s===id){ el.classList.remove('hidden-panel'); el.classList.add('fadeIn'); } else{ el.classList.add('hidden-panel'); el.classList.remove('fadeIn'); } }); }
+
+    // ---------- Business rules ----------
+    function validateID(v){ return /^134\d{7}$/.test(v); }
     function ensureAvailableOrLock(){
-      if(state.blocked || state.used >= state.max){
+      if(!state.activated) return true; // до ввода ID — никогда не блокируем
+      if(state.blocked || state.used>=state.max){
         modalExpired.classList.remove('hidden');
-        // Optional “countdown” just for drama
-        let sec = 30;
-        cooldownTxt.textContent = `Auto-close in ${sec}s`;
-        const t = setInterval(()=>{
-          sec--; cooldownTxt.textContent = `Auto-close in ${sec}s`;
-          if(sec<=0){ clearInterval(t); cooldownTxt.textContent = ''; }
-        },1000);
+        let sec=30; cooldownTxt.textContent=`Auto-close in ${sec}s`;
+        const t=setInterval(()=>{ sec--; cooldownTxt.textContent=`Auto-close in ${sec}s`; if(sec<=0){clearInterval(t); cooldownTxt.textContent='';}},1000);
         return false;
       }
       return true;
     }
-
     function consumeUse(){
-      state.used += 1;
-      if(state.used >= state.max){
-        state.blocked = true;
-        log(`Demo exhausted — user locked (fp:${state.fp})`);
-        modalExpired.classList.remove('hidden');
-      }
+      if(!state.activated) return; // safety
+      state.used+=1;
+      if(state.used>=state.max){ state.blocked=true; log(`Demo exhausted — locked (fp:${state.fp})`); modalExpired.classList.remove('hidden'); }
       persist();
     }
 
-    // RNG
-    function randInRange(min,max,dec=2){
-      const v = Math.random()*(max-min)+min;
-      return parseFloat(v.toFixed(dec));
-    }
-    function biasedPrediction(){
-      return (Math.random() < 0.005) ? randInRange(5.01,40.00,2) : randInRange(0.00,5.00,2);
-    }
+    function rand(min,max,dec=2){ const v=Math.random()*(max-min)+min; return +v.toFixed(dec); }
+    function biased(){ return (Math.random()<0.005)? rand(5.01,40.00,2) : rand(0.00,5.00,2); }
 
-    // Mines generator
-    function buildMinesGrid(){
-      minesGrid.innerHTML = '';
-      for(let i=0;i<25;i++){
-        const cell = document.createElement('div');
-        cell.className = 'cell';
-        cell.textContent = ''; // empty till prediction
-        minesGrid.appendChild(cell);
-      }
-    }
-    function generateMines(n){
-      const idxs = new Set();
-      while(idxs.size < n){
-        idxs.add(Math.floor(Math.random()*25));
-      }
-      Array.from(minesGrid.children).forEach((cell,i)=>{
-        cell.textContent = idxs.has(i) ? '💥' : '';
-      });
-      // лог координат
-      const coords = Array.from(idxs).sort((a,b)=>a-b).map(i=>`(${Math.floor(i/5)+1},${(i%5)+1})`);
+    function buildMinesGrid(){ minesGrid.innerHTML=''; for(let i=0;i<25;i++){ const c=document.createElement('div'); c.className='cell'; minesGrid.appendChild(c);} }
+    function genMines(n){
+      const s=new Set(); while(s.size<n) s.add(Math.floor(Math.random()*25));
+      Array.from(minesGrid.children).forEach((c,i)=>{ c.textContent=s.has(i)?'💥':''; });
+      const coords=Array.from(s).sort((a,b)=>a-b).map(i=>`(${Math.floor(i/5)+1},${(i%5)+1})`);
       log(`Mines: ${n} bombs at ${coords.join(', ')}`);
     }
-
-    // Penalty
-    function buildGoal(){
-      penaltyGoal.innerHTML='';
-      for(let i=0;i<24;i++){
-        const slot = document.createElement('div');
-        slot.className = 'slot';
-        penaltyGoal.appendChild(slot);
-      }
-    }
-    function generatePenalty(){
-      const r = Math.floor(Math.random()*4); // 0..3
-      const c = Math.floor(Math.random()*6); // 0..5
-      const idx = r*6 + c;
-      Array.from(penaltyGoal.children).forEach((slot,i)=>{
-        slot.innerHTML = (i===idx) ? '<span class="ball">⚽️</span>' : '';
-      });
+    function buildGoal(){ penaltyGoal.innerHTML=''; for(let i=0;i<24;i++){ const s=document.createElement('div'); s.className='slot'; penaltyGoal.appendChild(s);} }
+    function genPenalty(){
+      const r=Math.floor(Math.random()*4), c=Math.floor(Math.random()*6), idx=r*6+c;
+      Array.from(penaltyGoal.children).forEach((s,i)=>{ s.innerHTML=(i===idx)?'<span class="ball">⚽️</span>':''; });
       log(`Penalty: target (row ${r+1}, col ${c+1})`);
     }
 
-    // ---- ID validation, flow
-    function validateID(v){
-      return /^134\d{7}$/.test(v);
-    }
-
+    // ---------- ID flow ----------
     idInput.addEventListener('input', ()=>{
-      const v = idInput.value.trim();
-      const ok = validateID(v);
-      btnConnect.disabled = !ok;
-      idHint.style.opacity = ok ? 0 : 1;
+      const ok=validateID(idInput.value.trim());
+      btnConnect.disabled=!ok; idHint.style.opacity = ok?0:1;
     });
 
     btnConnect.addEventListener('click', ()=>{
-      const v = idInput.value.trim();
-      if(!validateID(v)){
-        idInput.classList.remove('shake'); void idInput.offsetWidth; idInput.classList.add('shake');
-        return;
-      }
-      state.id = v;
-      state.fp = fingerprint();
-      persist();
+      const v=idInput.value.trim();
+      if(!validateID(v)){ idInput.classList.remove('shake'); void idInput.offsetWidth; idInput.classList.add('shake'); return; }
+      state.id=v; state.fp=fingerprint(); state.activated=true; persist();
       log(`ID submitted: ${state.id} (fp:${state.fp})`);
-      // go loading
       show('screen-loading');
-      // mini steps
-      setTimeout(()=> miniLog1.textContent = 'Connecting to BETWINNER node…', 200);
-      setTimeout(()=> miniLog2.textContent = 'Injecting AI module…', 800);
-      setTimeout(()=> miniLog3.textContent = 'Syncing risk profile…', 1400);
-      setTimeout(()=> miniLog4.textContent = 'Verifying account integrity…', 2000);
-      setTimeout(()=>{
-        log('Verification complete: NEW ACCOUNT — HIGH BLOCK RISK');
-        show('screen-result');
-      }, 2600);
+      setTimeout(()=>miniLog1.textContent='Connecting…', 150);
+      setTimeout(()=>miniLog2.textContent='Injecting module…', 650);
+      setTimeout(()=>miniLog3.textContent='Verifying…', 1150);
+      setTimeout(()=>{ log('Verification complete: NEW ACCOUNT — HIGH BLOCK RISK'); show('screen-result'); }, 1500);
     });
 
-    goToSelect.addEventListener('click', ()=>{
-      if(!ensureAvailableOrLock()) return;
-      show('screen-select');
-      log('Entered Game Select');
-    });
+    goToSelect.addEventListener('click', ()=>{ if(!ensureAvailableOrLock()) return; show('screen-select'); log('Entered Game Select'); });
 
-    // ---- Open games
+    // ---------- Open / back ----------
     openAviator.addEventListener('click', ()=>{ if(!ensureAvailableOrLock()) return; show('screen-aviator'); });
     openMines.addEventListener('click', ()=>{ if(!ensureAvailableOrLock()) return; show('screen-mines'); });
     openPenalty.addEventListener('click',()=>{ if(!ensureAvailableOrLock()) return; show('screen-penalty'); });
+    backFromAviator.addEventListener('click', ()=>show('screen-select'));
+    backFromMines.addEventListener('click', ()=>show('screen-select'));
+    backFromPenalty.addEventListener('click', ()=>show('screen-select'));
 
-    // Back
-    backFromAviator.addEventListener('click', ()=> show('screen-select'));
-    backFromMines  .addEventListener('click', ()=> show('screen-select'));
-    backFromPenalty.addEventListener('click', ()=> show('screen-select'));
-
-    // ---- Aviator logic
+    // ---------- Game actions (with visible 1.5s loader everywhere) ----------
     getAviator.addEventListener('click', ()=>{
       if(!ensureAvailableOrLock()) return;
       consumeUse();
-      aviatorResult.classList.add('hidden');
-      aviatorLoad.classList.remove('hidden');
-      setTimeout(()=>{
-        const val = biasedPrediction().toFixed(2);
-        aviatorChip.textContent = val;
-        aviatorLoad.classList.add('hidden');
-        aviatorResult.classList.remove('hidden');
-        log(`Aviator: prediction ${val}`);
-      }, 1200 + Math.random()*1400);
+      aviatorResult.classList.add('hidden'); aviatorLoad.classList.remove('hidden');
+      setTimeout(()=>{ const v=biased().toFixed(2); aviatorChip.textContent=v; aviatorLoad.classList.add('hidden'); aviatorResult.classList.remove('hidden'); log(`Aviator: prediction ${v}`); }, 1500);
     });
 
-    // ---- Mines logic
-    // populate select 1..10
-    for(let i=1;i<=10;i++){
-      const o = document.createElement('option');
-      o.value = i; o.textContent = i;
-      if(i===3) o.selected = true;
-      minesCountSel.appendChild(o);
-    }
+    // fill mines selector 1..10
+    for(let i=1;i<=10;i++){ const o=document.createElement('option'); o.value=i; o.textContent=i; if(i===3) o.selected=true; minesCountSel.appendChild(o); }
     buildMinesGrid();
-
     getMines.addEventListener('click', ()=>{
       if(!ensureAvailableOrLock()) return;
       consumeUse();
       minesLoad.classList.remove('hidden');
-      setTimeout(()=>{
-        minesLoad.classList.add('hidden');
-        const n = parseInt(minesCountSel.value,10) || 3;
-        generateMines(n);
-      }, 1200 + Math.random()*1400);
+      setTimeout(()=>{ minesLoad.classList.add('hidden'); genMines(parseInt(minesCountSel.value,10)||3); }, 1500);
     });
+    document.getElementById('regenMines').addEventListener('click', ()=>genMines(parseInt(minesCountSel.value,10)||3));
 
-    regenMines.addEventListener('click', ()=>{
-      const n = parseInt(minesCountSel.value,10) || 3;
-      generateMines(n);
-    });
-
-    // ---- Penalty logic
     buildGoal();
     getPenalty.addEventListener('click', ()=>{
       if(!ensureAvailableOrLock()) return;
       consumeUse();
       penaltyLoad.classList.remove('hidden');
-      setTimeout(()=>{
-        penaltyLoad.classList.add('hidden');
-        generatePenalty();
-      }, 1200 + Math.random()*1400);
+      setTimeout(()=>{ penaltyLoad.classList.add('hidden'); genPenalty(); }, 1500);
     });
+    document.getElementById('regenPenalty').addEventListener('click', genPenalty);
 
-    regenPenalty.addEventListener('click', generatePenalty);
-
-    // ---- Init (load persisted state)
-    function hydrateUIFromState(){
+    // ---------- Init ----------
+    function hydrate(){
       updateCountersUI();
-      if(state.id && !state.blocked && state.used < state.max){
-        // Уже подключались — пускаем на выбор игр
-        show('screen-select');
-        log('Session restored → Game Select');
-      }else if(state.blocked || state.used >= state.max){
-        // Лок — сразу модалка и выбор игр скрыт
-        show('screen-select');
-        modalExpired.classList.remove('hidden');
-        log('Session restored → LOCKED');
-      }else{
-        // Первая загрузка
-        show('screen-id');
-      }
+      // fail-safe: если нет activated, не показываем модалки даже при used>=max (могла подтянуться с другого браузера)
+      if(!state.activated){ show('screen-id'); return; }
+      if(state.blocked || state.used>=state.max){ show('screen-select'); modalExpired.classList.remove('hidden'); log('Session restored → LOCKED'); return; }
+      show('screen-select'); log('Session restored → Game Select');
     }
 
-    // load order: LS → cookie → IDB (IDB дополняет)
-    loadLS();
-    loadCookie();
-    loadIDB(()=> {
-      // Ensure fp exists
-      if(!state.fp) state.fp = fingerprint();
-      persist();
-      hydrateUIFromState();
-    });
-
+    loadLS(); loadCookie(); loadIDB(()=>{ if(!state.fp) state.fp=fingerprint(); persist(); hydrate(); });
   </script>
 </body>
 </html>
